@@ -1,0 +1,5 @@
+game,solver,games,max_guesses,win_rate,mean_guesses,wins_by_round,seconds
+Wordle,rule_based,50,6,1.0,3.66,"[0, 0, 22, 23, 5, 0]",0.2
+Wordle,ppo_seed0,50,6,0.96,4.1,"[0, 1, 15, 16, 14, 2]",0.5
+Wordle,ppo_seed1,50,6,0.96,4.3,"[0, 0, 8, 24, 13, 3]",0.5
+Wordle,ppo_seed2,50,6,0.96,4.0,"[0, 4, 14, 14, 14, 2]",0.5

@@ -5,6 +5,7 @@
     python evaluate.py --lies 0 1 --csv results/baselines.csv
     python evaluate.py --candidates allowed   # don't assume secrets come from the answer list
     python evaluate.py --solvers --dqn checkpoints/dqn_wordle.pt   # a trained DQN only
+    python evaluate.py --solvers rule_based --ppo checkpoints/ppo_seed0 --guesses 9   # trained PPO models
 
 Secrets are drawn from a fixed seed, so every solver sees the same words.
 """
@@ -24,6 +25,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--solvers", nargs="*", default=list(SOLVERS), choices=list(SOLVERS))
     p.add_argument("--dqn", nargs="+", default=[], help="trained DQN checkpoints to evaluate")
+    p.add_argument("--ppo", nargs="+", default=[],
+                   help="folders with trained PPO models (ppo_lies{N}.pt), see train_ppo.py")
     p.add_argument("--lies", nargs="+", type=int, default=[0, 1, 2, 3, 4, 5])
     p.add_argument("--guesses", type=int, default=6, help="guess limit (paper uses 6, 8 or 9)")
     p.add_argument("--games", type=int, default=500)
@@ -41,6 +44,10 @@ def main():
     if args.dqn:
         from wordle_fibble.dqn import DQNSolver
         makers += [(Path(path).stem, lambda path=path: DQNSolver.load(path)) for path in args.dqn]
+    if args.ppo:
+        from wordle_fibble.fibble_ppo import PPOSolver
+        makers += [("ppo" if len(args.ppo) == 1 else Path(d).name,
+                    lambda d=d: PPOSolver(candidate_filter, model_dir=d)) for d in args.ppo]
 
     rows = []
     print(f"{'solver':<20}{'game':<9}{'win %':>8}{'mean':>7}   wins by round")

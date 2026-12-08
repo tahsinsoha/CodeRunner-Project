@@ -43,7 +43,9 @@ def main():
               for name in args.solvers]
     if args.dqn:
         from wordle_fibble.dqn import DQNSolver
-        makers += [(Path(path).stem, lambda path=path: DQNSolver.load(path)) for path in args.dqn]
+        dqn_words = "allowed" if args.candidates == "allowed" else None
+        makers += [(Path(path).stem, lambda path=path: DQNSolver.load(path, words=dqn_words))
+                   for path in args.dqn]
     if args.ppo:
         from wordle_fibble.fibble_ppo import PPOSolver
         makers += [("ppo" if len(args.ppo) == 1 else Path(d).name,

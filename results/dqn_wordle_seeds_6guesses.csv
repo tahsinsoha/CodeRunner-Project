@@ -1,0 +1,4 @@
+game,solver,games,max_guesses,win_rate,mean_guesses,wins_by_round,seconds
+Wordle,dqn_wordle,500,6,0.994,4.076,"[0, 19, 112, 212, 126, 28]",1.1
+Wordle,dqn_wordle_seed1,500,6,0.976,3.86,"[0, 30, 163, 188, 85, 22]",1.0
+Wordle,dqn_wordle_seed2,500,6,0.96,4.484,"[1, 9, 73, 158, 182, 57]",1.5

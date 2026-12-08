@@ -1,0 +1,9 @@
+game,solver,games,max_guesses,win_rate,mean_guesses,wins_by_round,seconds
+Wordle,dqn_wordle,500,9,1.0,4.102,"[0, 20, 120, 202, 115, 35, 6, 2, 0]",0.5
+Wordle,dqn_wordle_seed1,500,9,1.0,4.08,"[0, 32, 120, 193, 103, 39, 9, 4, 0]",0.6
+Wordle,dqn_wordle_seed2,500,9,1.0,4.044,"[0, 32, 114, 200, 118, 28, 6, 2, 0]",0.6
+Wordle,dqn_fibble1,500,9,1.0,4.204,"[1, 20, 110, 186, 126, 44, 12, 0, 1]",0.6
+Wordle,dqn_letterstats_seed0,500,9,1.0,3.764,"[0, 32, 194, 170, 76, 22, 5, 0, 1]",0.6
+Wordle,dqn_letterstats_seed1,500,9,1.0,3.74,"[0, 20, 188, 219, 53, 15, 5, 0, 0]",0.6
+Wordle,dqn_letterstats_seed2,500,9,1.0,3.682,"[0, 26, 196, 206, 57, 14, 0, 1, 0]",0.7
+Wordle,dqn_letterstats_mlp_seed0,500,9,1.0,4.162,"[0, 22, 121, 185, 112, 49, 8, 3, 0]",0.7

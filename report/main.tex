@@ -1,0 +1,145 @@
+%File: main.tex -- CMPM 244 project report, AAAI 2023 camera-ready template
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai23}  % DO NOT CHANGE THIS
+\usepackage{times}  % DO NOT CHANGE THIS
+\usepackage{helvet}  % DO NOT CHANGE THIS
+\usepackage{courier}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in}  % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in}  % DO NOT CHANGE THIS
+\pdfinfo{
+/TemplateVersion (2023.1)
+}
+
+\setcounter{secnumdepth}{0}
+
+\title{Reimplementing RL and LLM Solvers for Wordle and Fibble}
+\author{
+    Tahsin Soha,
+    Lakshmi Prasad Seetharamu
+}
+\affiliations{
+    University of California, Santa Cruz\\
+    CMPM 244: Artificial Intelligence in Games\\
+    soha97368@gmail.com, lakshmiprasads1818@gmail.com
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We reimplement the three solvers of \citet{chusap2025}, a DQN Wordle solver, a PPO solver targeted at Fibble, and prompted LLMs, together with random and rule-based baselines, and test them all on the same secret words and the same lies. On Wordle we match the paper. On Fibble all our solvers win far more often than the paper's, and we trace most of the gap to the list of possible secret words. Once both RL solvers use a lie-aware word filter, the targeted PPO solver is no better than the Wordle DQN, and a simple rule-based baseline beats both. Giving the DQN the letter statistics of the words that still fit closes most of that gap. Among LLMs, reasoning is what makes the difference: DeepSeek with thinking wins 96\% of Fibble games with one lie on its own, against 40\% without thinking.
+\end{abstract}
+
+\section{Problem}
+
+In Wordle, the player guesses a five-letter word, and every letter is colored green (right letter, right place), yellow (in the word, elsewhere) or gray (not in the word). Fibble is Wordle with lies: in Fibble$k$, exactly $k$ of the five tiles in every feedback line show a wrong color, and an all-green line is always true. \citet{chusap2025} ask how well three kinds of AI solvers cope as lies are added: a DQN \citep{mnih2015} trained on Wordle, a PPO \citep{schulman2017} agent built for Fibble that sets the weights of a word-scoring formula after each guess, and LLMs (GPT-4o and o1-preview) prompted with the rules and the feedback, with up to five retries for guesses that break the feedback. They report that the targeted RL solver handles lies far better than the DQN (e.g.\ 49.0\% vs 0.27\% on Fibble3) and that only the reasoning LLM solves Wordle reliably. We reimplement all three solvers to check these findings, add two baselines, and propose an improved DQN.
+
+\section{Implementation}
+
+Everything is written from scratch in Python (NumPy and PyTorch) as one package that every solver shares:
+
+\begin{itemize}
+\item \textbf{Environment}: Wordle and Fibble with 0--5 lies per line, the official rule for repeated letters, any guess limit, and the optional random first guess of the original Fibble. A seed fixes the secret and the lies, so every solver faces the same games.
+\item \textbf{Lie-aware filter}: keeps the words whose true feedback differs from every shown line in exactly $k$ tiles. The baselines use it directly: \emph{random} plays any word that fits, and \emph{rule-based} plays the fitting word whose letters are most common among the fitting words.
+\item \textbf{DQN}: as in the paper, 130 outputs (a value for each letter in each position); a word's value is the sum of its letters, and the agent picks among the words that fit. Double DQN \citep{vanhasselt2016}, reward $-1$ per guess, $\pm10$ for a win or loss, 20,000 training games.
+\item \textbf{Improved DQN (our extension)}: adds the rule-based statistics of the words that still fit to the input, and scores every (position, letter) with one small shared network. One model, trained on Wordle and Fibble1--5 together, plays every game.
+\item \textbf{Targeted PPO}: the paper's five-weight word scorer and reward equations, one model per number of lies, 100,000 steps each.
+\item \textbf{LLM solver}: the paper's prompts and retry loop, run on DeepSeek V4.1 Flash (thinking on and off) and Qwen 2.5 7B. If a model gives three unplayable answers in a row, the filter picks the word; we report wins with and without these fallbacks.
+\end{itemize}
+
+\noindent The code, trained models, results and run instructions are at \url{https://github.com/tahsinsoha/CodeRunner-Project}. After \texttt{pip install -r requirements.txt}, \texttt{python play.py} plays a game in the terminal, \texttt{python evaluate.py} evaluates any solver (e.g.\ \texttt{-{}-dqn} or \texttt{-{}-ppo} with a checkpoint), \texttt{train\_dqn.py}, \texttt{train\_ppo.py} and \texttt{run\_llm.py} retrain or rerun each solver, and \texttt{make\_figures.py} draws the charts below. The 135 automated tests run with \texttt{python -m pytest}.
+
+\textbf{Demo.} A web page lets anyone play Fibble with the lies revealed at the end, and replay all eight solvers on the same word side by side, including the LLMs' own explanations of their guesses: \url{https://tahsinsoha.github.io/CodeRunner-Project/}.
+
+\textbf{Division of work.} Soha built the environment, the filter and baselines, the DQN and improved DQN, the RL experiments, the charts and the demo page. Lakshmi built the letter statistics used by PPO, the targeted PPO solver and the LLM solver with its experiments.
+
+\section{Results}
+
+We follow the paper's setting: 500 games, 9 guesses, a random first guess in Fibble; the trained solvers are averaged over three seeds (Table~\ref{tab:paper}, Figure~\ref{fig:paper}). LLMs are expensive, so they and every other solver were also run on the same 50 words, with 6 guesses for Wordle and 9 for Fibble (Table~\ref{tab:llm}, Figure~\ref{fig:same50}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+Win \% & Wordle & F1 & F2 & F3 & F4 & F5 \\
+\hline
+Rule-based & 100 & 100 & 99.8 & 90.2 & 83.6 & 97.2 \\
+Random & 100 & 100 & 97.8 & 80.6 & 70.4 & 83.8 \\
+DQN (Wordle) & 100 & 99.7 & 96.8 & 76.7 & 63.8 & 82.1 \\
+Improved DQN & 100 & 100 & 99.3 & 87.2 & 78.6 & 93.9 \\
+Targeted PPO & 100 & 100 & 96.9 & 76.5 & 65.5 & 85.9 \\
+\hline
+Paper: DQN & 99.8 & 56.8 & -- & 0.27 & -- & -- \\
+Paper: targeted RL & 99.4 & 96.9 & 84.5 & 49.0 & 38.6 & 61.1 \\
+\hline
+\end{tabular}
+\caption{Win rate in the paper's setting (500 games; trained solvers: mean of 3 seeds). F$k$ is Fibble$k$.}
+\label{tab:paper}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+Win \% (model alone) & Wordle & F1 & F2 & F3 & F4 & F5 \\
+\hline
+DeepSeek, thinking & 100 & 96 & 80 & 50 & 46 & 70 \\
+DeepSeek, no thinking & 86 & 40 & 10 & 2 & 0 & 4 \\
+Qwen 2.5 7B & 2 & 4 & 6 & 2 & 4 & 0 \\
+\hline
+Paper: o1-preview & 95.7 & 29.6 & -- & -- & -- & -- \\
+Paper: GPT-4o & 59.6 & -- & -- & -- & -- & -- \\
+\hline
+\end{tabular}
+\caption{LLMs with up to 5 retries on the same 50 words, counting only games won without a fallback guess (the paper's o1-preview had no retries).}
+\label{tab:llm}
+\end{table}
+
+\textbf{Wordle matches the paper.} Our DQN wins 97.7\% of Wordle games with 6 guesses (three seeds, 96.0--99.4\%) against the paper's 99.8\%, and DeepSeek with thinking wins all 50 games, like the paper's o1-preview (95.7\%).
+
+\textbf{Fibble is much easier for our solvers, mostly because of the word list.} Our DQN wins 76.7\% of Fibble3 games where the paper's wins 0.27\%, and our PPO beats the paper's targeted RL by 12 to 28 points on Fibble2--5. Our solvers only consider the 2,315 Wordle answers as possible secrets, while the paper describes a 5,757-word list. With all 12,972 allowed words as possible secrets, both our RL solvers drop to the paper's numbers or below (PPO 36.8 / 28.0 / 61.0\% on Fibble3--5, paper 49.0 / 38.6 / 61.1\%), and the paper's results lie between our two settings (Figure~\ref{fig:words}).
+
+\textbf{The targeted solver's advantage does not reproduce.} With the lie-aware filter, the Wordle DQN is within 2 points of the targeted PPO on Fibble1--4 and 3.8 points behind on Fibble5, and the rule-based baseline beats both from Fibble2 on. The filter does most of the work: a random fitting word already wins 97.4\% of Wordle games with 6 guesses. What the paper-style RL solvers lack is the letter statistics of the words that still fit. Our improved DQN uses them and wins 87.2 / 78.6 / 93.9\% on Fibble3--5, 8 to 15 points above both and 3 to 5 points below the rule-based baseline. The same inputs with the plain 130-output network give only 78.0 / 69.2 / 84.8\%, so the shared network is what makes the difference.
+
+\textbf{Reasoning makes an LLM a solver.} Without thinking, DeepSeek loses track of the lies (40\% on Fibble1, near 0\% from Fibble3 on), and Qwen 2.5 7B almost never wins without our fallback, although it wins 86\% of Wordle games with it. With thinking, DeepSeek wins 96\% of Fibble1 games on its own, far above the paper's o1-preview (29.6\%) even allowing for our retries, but from Fibble2 on it stays well below the RL solvers and baselines on the same words (Figure~\ref{fig:same50}).
+
+\textbf{Fibble5 is easier than Fibble4 for every solver}, as in the paper: when all five tiles lie, every color shown is known to be wrong.
+
+\textbf{Limits.} The LLM results use 50 games per setting; we did not retrain the RL solvers with the larger word list; the improved DQN uses the rule-based statistics as inputs, so it builds on that hand-written rule rather than replacing it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/paper_setting_win_rates.png}
+\caption{Win rate in the paper's setting. Bands span the three training seeds.}
+\label{fig:paper}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/same50_all_solvers.png}
+\caption{Every solver on the same 50 secret words and the same lies; LLM lines count only games won without a fallback.}
+\label{fig:same50}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/word_list_size.png}
+\caption{Treating all 12,972 allowed words as possible secrets instead of the 2,315 answers brings our RL solvers down to the paper's numbers.}
+\label{fig:words}
+\end{figure*}
+
+\bibliography{references}
+
+\end{document}

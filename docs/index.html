@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordle &amp; Fibble solvers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Wordle &amp; Fibble solvers</h1>
+  <p class="sub">CMPM 244 project: rule-based, DQN, PPO and LLM players for Wordle and Fibble, the version where the feedback lies.</p>
+  <nav>
+    <button data-tab="play" class="active">Play</button>
+    <button data-tab="watch">Watch the solvers</button>
+    <button data-tab="results">Results</button>
+    <button data-tab="about">About</button>
+  </nav>
+</header>
+
+<main>
+<section id="play" class="tab active">
+  <div class="controls">
+    <label>Game
+      <select id="play-game"></select>
+    </label>
+    <button id="play-new">New word</button>
+    <label class="check"><input type="checkbox" id="play-fits"> Show the words that still fit</label>
+  </div>
+  <p id="play-rules" class="rules"></p>
+  <div class="play-area">
+    <div>
+      <div id="play-board" class="board big"></div>
+      <p id="play-msg" class="msg"></p>
+      <div class="controls center">
+        <button id="play-truth" hidden>Show the lies</button>
+      </div>
+    </div>
+    <div id="play-side" class="side" hidden>
+      <h3 id="play-count"></h3>
+      <p class="hint">Answer words consistent with every line, if each line has exactly the stated number of lies. This is the filter all our solvers use.</p>
+      <div id="play-list" class="wordlist"></div>
+    </div>
+  </div>
+  <div id="keyboard"></div>
+</section>
+
+<section id="watch" class="tab">
+  <div class="controls">
+    <label>Game <select id="watch-game"></select></label>
+    <label>Secret word <select id="watch-word"></select></label>
+    <button id="watch-random">Random word</button>
+  </div>
+  <div class="controls">
+    <button id="watch-back">&#9664; Back</button>
+    <button id="watch-play">&#9654; Play</button>
+    <button id="watch-next">Next &#9654;</button>
+    <button id="watch-end">Show all</button>
+    <span id="watch-step" class="step"></span>
+    <label class="check"><input type="checkbox" id="watch-lies"> Mark the lies</label>
+  </div>
+  <p class="rules">All solvers play the same word with the same lies. With "Mark the lies" on, a dot marks a tile that lied and the strip along its bottom shows the true color. The LLM boards show the model's own explanation for its latest guess.</p>
+  <div id="watch-boards" class="boards"></div>
+  <h2>Win rate on these 50 words</h2>
+  <div id="watch-table"></div>
+</section>
+
+<section id="results" class="tab">
+  <figure>
+    <img src="figures/paper_setting_win_rates.png" alt="Win rates in the paper setting">
+    <figcaption>Win rate over 500 games in the paper's setting (9 guesses, a random first guess in Fibble), with the paper's numbers for comparison. Shaded bands span three training seeds.</figcaption>
+  </figure>
+  <figure>
+    <img src="figures/same50_all_solvers.png" alt="All solvers on the same 50 words">
+    <figcaption>Every solver, including the LLMs, on the same 50 secret words and the same lies (6 guesses for Wordle, 9 for Fibble).</figcaption>
+  </figure>
+  <figure>
+    <img src="figures/word_list_size.png" alt="Effect of the word list">
+    <figcaption>Choosing guesses from the 2,315 answer words versus all 12,972 allowed words. The paper's results fall between the two.</figcaption>
+  </figure>
+  <figure>
+    <img src="figures/dqn_training.png" alt="DQN training curves">
+    <figcaption>Training curves of the improved DQN (three seeds).</figcaption>
+  </figure>
+</section>
+
+<section id="about" class="tab">
+  <div class="prose">
+    <h2>The games</h2>
+    <p><b>Wordle:</b> guess a five-letter word. Each tile turns green (right letter, right place), yellow (in the word, elsewhere) or gray (not in the word).</p>
+    <p><b>Fibble<i>k</i>:</b> the same, but in every feedback line exactly <i>k</i> tiles show a wrong color. A line with all five tiles green is always the truth, so you win by guessing the word.</p>
+    <h2>The solvers</h2>
+    <ul>
+      <li><b>Filter:</b> keeps the answer words that match every line with exactly <i>k</i> lies. All solvers only play words that pass it.</li>
+      <li><b>Random fitting word:</b> picks any word that passes the filter.</li>
+      <li><b>Rule-based baseline:</b> picks the fitting word with the most common letters among the fitting words.</li>
+      <li><b>DQN:</b> a deep Q-network that scores each letter in each position; a word's score is the sum of its letters. Trained on Wordle only.</li>
+      <li><b>Improved DQN:</b> one small network shared by every letter and position, given how often that letter appears among the words that still fit, and trained on all lie counts at once.</li>
+      <li><b>Targeted PPO:</b> a PPO policy that sets the weights of a word-scoring formula after each guess, one model per game.</li>
+      <li><b>LLMs:</b> DeepSeek (with and without thinking) and Qwen 2.5 7B, prompted with the feedback and asked for a word. A guess that breaks the feedback is sent back up to 5 times; after 3 unplayable answers in a row the filter chooses the word.</li>
+    </ul>
+    <p>The games under "Watch the solvers" were played offline and saved, so this page needs no server and makes no API calls. Code: <a href="https://github.com/tahsinsoha/CodeRunner-Project">github.com/tahsinsoha/CodeRunner-Project</a>.</p>
+    <p>Reimplementation of Chusap et al., <i>RL- and LLM-based AI Solvers for the Game of Wordle/Fibble</i>, IEEE CoG 2025.</p>
+  </div>
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

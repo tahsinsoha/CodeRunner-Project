@@ -27,7 +27,7 @@
 \affiliations{
     University of California, Santa Cruz\\
     CMPM 244: Artificial Intelligence in Games\\
-    soha97368@gmail.com, lseethar@ucsc.edu
+    ssoha@ucsc.edu, lseethar@ucsc.edu
 }
 
 \begin{document}
@@ -49,15 +49,15 @@ Everything is written from scratch in Python (NumPy and PyTorch) as one package 
 \begin{itemize}
 \item \textbf{Environment}: Wordle and Fibble with 0--5 lies per line, the official rule for repeated letters, any guess limit, and the optional random first guess of the original Fibble. A seed fixes the secret and the lies, so every solver faces the same games.
 \item \textbf{Lie-aware filter}: keeps the words whose true feedback differs from every shown line in exactly $k$ tiles. The baselines use it directly: \emph{random} plays any word that fits, and \emph{rule-based} plays the fitting word whose letters are most common among the fitting words.
-\item \textbf{DQN}: as in the paper, 130 outputs (a value for each letter in each position); a word's value is the sum of its letters, and the agent picks among the words that fit. Double DQN \citep{vanhasselt2016}, reward $-1$ per guess, $\pm10$ for a win or loss, 20,000 training games.
+\item \textbf{DQN}: as in the paper, 130 outputs (a value for each letter in each position); a word's value is the sum of its letters, and the agent picks among the words that fit. It is trained with Double DQN \citep{vanhasselt2016} for 20,000 games, with a reward of $-1$ per guess and $\pm10$ for a win or loss.
 \item \textbf{Improved DQN (our extension)}: adds the rule-based statistics of the words that still fit to the input, and scores every (position, letter) with one small shared network. One model, trained on Wordle and Fibble1--5 together, plays every game.
-\item \textbf{Targeted PPO}: the paper's five-weight word scorer and reward equations, one model per number of lies, 100,000 steps each.
+\item \textbf{Targeted PPO}: the paper's five-weight word scorer and reward equations, with one model per number of lies, each trained for 100,000 steps.
 \item \textbf{LLM solver}: the paper's prompts and retry loop, run on DeepSeek V4.1 Flash (thinking on and off) and Qwen 2.5 7B. If a model gives three unplayable answers in a row, the filter picks the word; we report wins with and without these fallbacks.
 \end{itemize}
 
-\noindent The code, trained models, results and run instructions (in the README) are at \url{https://github.com/tahsinsoha/CodeRunner-Project}; \texttt{python play.py} plays a game in the terminal, \texttt{evaluate.py} evaluates any solver, and 135 automated tests run with \texttt{pytest}.
+\noindent The code, trained models, results and run instructions (in the README) are at: \\ \url{https://github.com/tahsinsoha/CodeRunner-Project}; \texttt{python play.py} plays a game in the terminal, \texttt{evaluate.py} evaluates any solver, and 135 automated tests run with \texttt{pytest}.
 
-\textbf{Demo.} A web page to play Fibble with the lies revealed at the end and to replay all eight solvers side by side, with the LLMs' explanations: \url{https://tahsinsoha.github.io/CodeRunner-Project/}. Demo video: \url{https://drive.google.com/drive/folders/12lJd-R0NtEINqcT15UexfSrOFu7pBZ67}.
+\textbf{Demo.} On our web page, anyone can play Fibble with the lies revealed at the end and replay all eight solvers side by side, with the LLMs' explanations: \url{https://tahsinsoha.github.io/CodeRunner-Project/}. \\ Our demo video is at: \\ \url{https://drive.google.com/drive/folders/12lJd-R0NtEINqcT15UexfSrOFu7pBZ67}.
 
 \begin{figure}[t]
 \centering

@@ -1,4 +1,4 @@
-# Task 6: LLM solver, and its experiments (Lakshmi)
+# Task 6: LLM solver, and its experiments
 
 This note covers the LLM solver (task 6 in the proposal), the LLM side of the experiments (task 7), what we found, and how it compares with the paper and with our other solvers. All numbers come from `results/llm_results.csv` and `results/same50_baselines_dqn_*.csv`, which `summarize_llm.py` and `evaluate.py` produce from the saved games.
 
@@ -120,14 +120,14 @@ Our o1-preview analogue (thinking on) also had retries, which the paper's o1-pre
 
 ### With our other solvers, on the same 50 words
 
-The baselines and Soha's DQN were run again on exactly the words the LLMs played, with 6 guesses for Wordle and 9 for Fibble. Win % (mean guesses):
+The baselines and the DQN were run again on exactly the words the LLMs played, with 6 guesses for Wordle and 9 for Fibble. Win % (mean guesses):
 
 | Solver | Wordle | Fibble1 | Fibble2 | Fibble3 | Fibble4 | Fibble5 |
 |---|---|---|---|---|---|---|
 | Rule-based baseline (filter + common letters) | 100 (3.66) | 100 (4.56) | 100 (6.02) | 88 (7.62) | 80 (7.76) | 96 (6.44) |
 | Random baseline (random fitting word) | 96 (4.08) | 100 (4.74) | 98 (6.26) | 82 (7.64) | 74 (8.18) | 84 (6.86) |
-| DQN trained on Wordle (Soha) | 96 (4.20) | 98 (5.36) | 96 (6.38) | 78 (7.64) | 72 (8.06) | 88 (6.72) |
-| DQN trained on Fibble1 (Soha) | 100 (4.30) | 98 (4.98) | 96 (6.74) | 78 (8.08) | 52 (8.46) | 86 (7.40) |
+| DQN trained on Wordle | 96 (4.20) | 98 (5.36) | 96 (6.38) | 78 (7.64) | 72 (8.06) | 88 (6.72) |
+| DQN trained on Fibble1 | 100 (4.30) | 98 (4.98) | 96 (6.74) | 78 (8.08) | 52 (8.46) | 86 (7.40) |
 | Best LLM: DeepSeek thinking, model alone | 100 | 96 | 80 | 50 | 46 | 70 |
 
 Every non-LLM solver here uses our lie-aware candidate filter, so it only ever guesses words that fit the feedback exactly. The LLM has to work that out from text. That is why even the random baseline beats the best LLM on Fibble2–5. Up to Fibble1, the reasoning LLM keeps up with them.

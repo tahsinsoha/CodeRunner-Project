@@ -1,4 +1,4 @@
-# Task 5: Targeted Fibble RL solver with PPO (Lakshmi)
+# Task 5: Targeted Fibble RL solver with PPO
 
 This note covers the targeted Fibble RL solver (task 5 in the proposal, the paper's Section IV): how it is built, how it was trained, the results, and how they compare with the paper and with our other solvers. All numbers come from the CSV files in `results/` listed under each table.
 
@@ -106,7 +106,7 @@ The color weights stay fairly close to 1 (geometric means between 0.27 and 2.4),
 
 ## 4. Comparison with the paper
 
-Our PPO wins much more often than the paper's on Fibble2-5 (for example 65.5% vs 38.6% on Fibble4). The most likely reason is the list of possible secrets. Our filter, like our other solvers, uses the 2,315-word answer list, so when the filter is on there are far fewer words to choose from. The paper describes a 5,757-word list. Soha's baseline run with the full 12,972-word list as possible secrets (`results/baselines_9guesses_allowed.csv`, 500 games) supports this: the rule-based baseline then wins 53.0 / 41.8 / 80.6% on Fibble3-5, close to the paper's PPO (49.0 / 38.6 / 61.1%). We did not retrain PPO with that list; `train_ppo.py --candidates allowed` can do it.
+Our PPO wins much more often than the paper's on Fibble2-5 (for example 65.5% vs 38.6% on Fibble4). The most likely reason is the list of possible secrets. Our filter, like our other solvers, uses the 2,315-word answer list, so when the filter is on there are far fewer words to choose from. The paper describes a 5,757-word list. The baseline run with the full 12,972-word list as possible secrets (`results/baselines_9guesses_allowed.csv`, 500 games) supports this: the rule-based baseline then wins 53.0 / 41.8 / 80.6% on Fibble3-5, close to the paper's PPO (49.0 / 38.6 / 61.1%). We did not retrain PPO with that list; `train_ppo.py --candidates allowed` can do it.
 
 The paper's conclusion that a solver designed for lies beats a Wordle solver used on Fibble holds against the paper's own DQN numbers (0.27% vs 49.0% on Fibble3). It does not hold for our DQN, which uses the same filter and wins about as often as PPO.
 

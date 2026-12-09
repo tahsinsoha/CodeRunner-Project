@@ -1,6 +1,6 @@
 # Tasks 1, 2 and 4: Game environment, candidate filter and baselines, Wordle DQN solver (Soha)
 
-This note covers the parts of the proposal I own: the game environment (task 1), the candidate filter and the two baselines (task 2), and the Wordle DQN solver (task 4) with its experiments (the RL side of task 7). It explains how each part works, what the other solvers reuse, the results, and how they compare with the paper. All numbers come from the CSV files in `results/` named under each table.
+This note covers the game environment (task 1), the candidate filter and the two baselines (task 2), and the Wordle DQN solver (task 4) with its experiments (the RL side of task 7). It explains how each part works, what the other solvers reuse, the results, and how they compare with the paper. All numbers come from the CSV files in `results/` named under each table.
 
 Short version: the environment, filter and baselines are the base that every solver in the project runs on. The filter turned out to be the most important piece: with it, even a random choice among the words that fit wins 97.4% of Wordle games, and both RL solvers learn only a little on top of it. Over three training seeds the Wordle DQN wins 97.7% of Wordle games (96.0-99.4%; paper: 99.8%). In the paper's Fibble setting it wins about as often as the targeted Fibble PPO solver (within 2 points on Fibble1-4, 3.8 points behind on Fibble5), even though it was only trained on Wordle, and it is far above the paper's DQN (76.7% vs 0.27% on Fibble3). The simple rule-based baseline beats both.
 
@@ -187,7 +187,7 @@ The DQN on the same 50 words the LLMs played is in `results/same50_baselines_dqn
 
 ---
 
-## 6. What I found
+## 6. What we found
 
 1. **The filter does most of the work.** With the filter, picking a random fitting word already wins 97.4% of Wordle games. The DQN's training curve shows the same thing: it won 98.8% of its training games at the very start, while it was still exploring at random almost all the time (epsilon 0.95), and 98.0% at the end (`checkpoints/dqn_wordle.csv`). Training improves it little or not at all: over three seeds it wins 97.7% of Wordle games with 6 guesses, about level with the random baseline (97.4%) and below the rule-based one (99.8%, 3.63 guesses).
 2. **Without the filter, the DQN did not learn.** With `mask="unguessed"` on a small set of secret words, its training win rate stayed between 0% and 0.9% for 19,000 games (`logs/dqn_wordle_nofilter_small.log`), and the run was stopped at 19,000 of the planned 40,000 games. The most likely reason is that a reward of -1 per guess plus a win or loss at the end gives too little signal to learn Wordle's rules from in this many games.
@@ -257,7 +257,7 @@ python make_figures.py
 ## 9. What is left
 
 - The paper's DQN numbers for Fibble2, 4 and 5 from its Table IV (the rows above show "-").
-- My report sections: the environment, the filter and baselines, the DQN and the improved DQN, using the charts in `results/figures/`.
+- Report sections: the environment, the filter and baselines, the DQN and the improved DQN, using the charts in `results/figures/`.
 - The deployed demo and its video.
 
 ---

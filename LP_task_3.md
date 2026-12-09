@@ -1,6 +1,6 @@
-# Task 3: Data preparation and LLM setup (Lakshmi)
+# Task 3: Data preparation and LLM setup
 
-This note covers what I did for task 3 in our proposal, where the code is, what we found, and what is left for the next tasks. Everything here is on `main`; the open-weight model check was finished on Nov 17.
+This note covers task 3 in our proposal: where the code is, what we found, and what is left for the next tasks. Everything here is on `main`; the open-weight model check was finished on Nov 17.
 
 Task 3 in the proposal has three parts:
 
@@ -175,7 +175,7 @@ Qwen 2.5 has no reasoning mode, so the reasoning on/off comparison in our experi
 python -m pytest -q      # 75 passed (Nov 17, including the DQN tests)
 ```
 
-This includes Soha's tests (environment, filter, DQN) plus `test_letter_probs.py` and `test_llm_client.py`. The LLM tests use a fake client, so they need no key and no network.
+This includes the tests (environment, filter, DQN) plus `test_letter_probs.py` and `test_llm_client.py`. The LLM tests use a fake client, so they need no key and no network.
 
 ---
 
@@ -184,7 +184,7 @@ This includes Soha's tests (environment, filter, DQN) plus `test_letter_probs.py
 **Task 6 (LLM solver):**
 
 - The paper's prompts (Appendix A) are copied in `check_llm.py` as `RULES`. The retry prompts (Listing 4) still need to be added.
-- `is_consistent` and `CandidateFilter.mask` in Soha's `filter.py` can be the "does this guess fit the feedback" check for the retry loop. The paper allowed up to 5 retries.
+- `is_consistent` and `CandidateFilter.mask` in `filter.py` can be the "does this guess fit the feedback" check for the retry loop. The paper allowed up to 5 retries.
 - Parse the guess with the first-5-letter-word rule above, and check it is in `allowed.txt` (the environment raises `ValueError` for an invalid word without using up a turn).
 - Run several games at once (for example 4 to 8 threads, since the work is waiting on the API, not on the CPU) and use the same secret list as the other solvers (`evaluation.secret_list`).
 - Log tokens and time per game, since DeepSeek is paid.
@@ -192,7 +192,7 @@ This includes Soha's tests (environment, filter, DQN) plus `test_letter_probs.py
 **Task 5 (Fibble PPO solver):**
 
 - The probability table from section 2 is the input.
-- I have a working draft (word scorer, PPO in PyTorch, training script) that is not in the repo yet. Its word scorer reproduces the paper's worked example (Table III) to within 0.5%. In a short test it already beat the paper's PPO numbers, but our rule-based baseline still beat it on Fibble4. I can share it when we start task 5.
+- There is a working draft (word scorer, PPO in PyTorch, training script) that is not in the repo yet. Its word scorer reproduces the paper's worked example (Table III) to within 0.5%. In a short test it already beat the paper's PPO numbers, but our rule-based baseline still beat it on Fibble4.
 
 **Things in the paper worth mentioning in the report:**
 

@@ -1,11 +1,13 @@
 """Comparison figures for the report and the slides (task 7).
 
-    python make_figures.py        # writes results/figures/*.png
+    python make_figures.py           # writes results/figures/*.png
+    python make_figures.py --report  # one-column versions for report/figures/
 
 Reads only the CSV files in results/ and checkpoints/, so it needs no training
 and no API calls. A figure whose CSV files are missing is skipped.
 """
 
+import argparse
 import csv
 import os
 from pathlib import Path
@@ -93,47 +95,67 @@ def plot_paper(ax, games, dqn=True):
                 markeredgewidth=2, label="Paper: DQN (Table IV)")
 
 
-def paper_setting():
+def legend_below(fig, ax, ncol=2):
+    """Legend under the plot, sized for one column of the report."""
+    ax.legend(fontsize=6, ncol=ncol, loc="upper center", bbox_to_anchor=(0.5, -0.12),
+              frameon=False, handlelength=2.5, columnspacing=1)
+
+
+def paper_setting(report=False):
     table = read("ppo_paper_setting_wordle.csv", "ppo_paper_setting_fibble.csv",
                  "dqn_paper_setting_wordle.csv", "dqn_paper_setting_fibble.csv")
     if not table:
         return None
-    fig, ax = plt.subplots(figsize=(11, 4.8))
+    fig, ax = plt.subplots(figsize=(3.4, 2.0) if report else (11, 4.8))
     plot_solvers(ax, table, OURS, GAMES)
     plot_paper(ax, GAMES)
+    if report:
+        legend_below(fig, ax)
+        return fig
     ax.set_title("Paper's setting: 500 games, 9 guesses, random first guess in Fibble")
     ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     return fig
 
 
-def same50():
+def same50(report=False):
     table = read("same50_baselines_dqn_6guesses.csv", "same50_baselines_dqn_9guesses.csv",
                  "same50_ppo_6guesses.csv", "same50_ppo_9guesses.csv")
     table.update(read("llm_results.csv", column="win_rate_llm_only"))
     if not table:
         return None
     solvers = [s for s in OURS if s[0] != "DQN + letter statistics"]
-    fig, ax = plt.subplots(figsize=(11, 4.8))
+    fig, ax = plt.subplots(figsize=(3.4, 2.0) if report else (11, 4.8))
     plot_solvers(ax, table, solvers + LLMS, GAMES)
+    if report:
+        legend_below(fig, ax)
+        return fig
     ax.set_title("Same 50 secret words for every solver (Wordle 6 guesses, Fibble 9)")
     ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     return fig
 
 
-def word_list_size():
+def word_list_size(report=False):
     small = read("ppo_paper_setting_fibble.csv", "dqn_paper_setting_fibble.csv")
     large = read("paper_setting_allowed_baselines_dqn.csv", "paper_setting_allowed_ppo.csv")
     if not large:
         return None
     games = GAMES[1:]
     solvers = [s for s in OURS if s[0] != "DQN + letter statistics"]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.85) if report else (11, 4.4), sharey=True)
     for ax, table, title in [(axes[0], small, "2,315 possible secrets (answer list, ours)"),
                              (axes[1], large, "12,972 possible secrets (all allowed words)")]:
         plot_solvers(ax, table, solvers, games)
         plot_paper(ax, games, dqn=False)
-        ax.set_title(title, fontsize=10)
+        if report:
+            ax.set_xticks(range(len(games)), [g.replace("Fibble", "F") for g in games])
+            title = title.split(" (")[0]
+        ax.set_title(title, fontsize=7 if report else 10)
     axes[1].set_ylabel("")
+    if report:
+        fig.legend(*axes[0].get_legend_handles_labels(), fontsize=6, ncol=2,
+                   loc="lower center", frameon=False, handlelength=2.5, columnspacing=1)
+        fig.subplots_adjust(bottom=0.33)
+        return fig
     axes[0].legend(fontsize=8, loc="lower left")
     fig.suptitle("Why our solvers beat the paper's: the list of possible secret words "
                  "(paper's setting, 500 games)", fontsize=11)
@@ -170,17 +192,30 @@ def dqn_training():
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in [("paper_setting_win_rates", paper_setting), ("same50_all_solvers", same50),
-                       ("word_list_size", word_list_size), ("dqn_training", dqn_training)]:
-        fig = make()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", action="store_true",
+                        help="one-column versions of the report's figures, in report/figures/")
+    report = parser.parse_args().report
+    out = Path("report/figures") if report else OUT
+    out.mkdir(parents=True, exist_ok=True)
+    makers = [("paper_setting_win_rates", paper_setting), ("same50_all_solvers", same50),
+              ("word_list_size", word_list_size)]
+    if not report:
+        makers.append(("dqn_training", dqn_training))
+    for name, make in makers:
+        if report:
+            plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6,
+                                 "ytick.labelsize": 6})
+        fig = make(report) if report else make()
         if fig is None:
             print(f"skipped {name}: no results yet")
             continue
-        fig.tight_layout()
-        fig.savefig(OUT / f"{name}.png", dpi=200)
+        if not (report and name == "word_list_size"):
+            fig.tight_layout()
+        fig.savefig(out / f"{name}.png", dpi=300 if report else 200,
+                    bbox_inches="tight" if report else None, pad_inches=0.02)
         plt.close(fig)
-        print(f"wrote {OUT / name}.png")
+        print(f"wrote {out / name}.png")
 
 
 if __name__ == "__main__":

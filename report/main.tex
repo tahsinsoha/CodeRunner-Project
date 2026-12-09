@@ -59,8 +59,6 @@ Everything is written from scratch in Python (NumPy and PyTorch) as one package 
 
 \textbf{Demo.} A web page lets anyone play Fibble with the lies revealed at the end, and replay all eight solvers on the same word side by side, including the LLMs' own explanations of their guesses: \url{https://tahsinsoha.github.io/CodeRunner-Project/}.
 
-\textbf{Division of work.} Soha built the environment, the filter and baselines, the DQN and improved DQN, the RL experiments, the charts and the demo page. Lakshmi built the letter statistics used by PPO, the targeted PPO solver and the LLM solver with its experiments.
-
 \section{Results}
 
 We follow the paper's setting: 500 games, 9 guesses, a random first guess in Fibble; the trained solvers are averaged over three seeds (Table~\ref{tab:paper}, Figure~\ref{fig:paper}). LLMs are expensive, so they and every other solver were also run on the same 50 words, with 6 guesses for Wordle and 9 for Fibble (Table~\ref{tab:llm}, Figure~\ref{fig:same50}).

@@ -42,6 +42,10 @@ python play.py             # play Wordle in the terminal
 - **`ppo_weights.py`**: shows which weights the trained PPO models use (for example, how often they turn the word filter on).
 - **`train_dqn.py`**: trains the DQN, e.g. `python train_dqn.py --episodes 20000`. Saves the network to `checkpoints/` and the training curve next to it as a CSV. `--lies 0 1 2 3 4 5 --guesses 9 --opener --features letter_stats --net shared` trains the improved model on every game in the paper's setting.
 - **`make_figures.py`**: draws the comparison charts for the report and slides from the CSV files in `results/` (no training or API calls). Saves them to `results/figures/`.
+- **`export_demo.py`**: builds the data for the demo website: replays the baselines, DQN and PPO on the 50 words the LLMs played, adds the saved LLM games, and copies the charts into `docs/`.
+
+### Demo website (`docs/`)
+A static page, served by GitHub Pages from the `docs/` folder: play Wordle/Fibble in the browser (with the list of words that still fit and the lies revealed at the end), watch every solver play the same word side by side, and see the result charts. It needs no server or API key. To try it locally: `python export_demo.py`, then `cd docs && python -m http.server 8000` and open http://localhost:8000. Adding `#watch` or `#results` to the address opens that tab directly.
 
 ### Other
 - **`tests/`**: automatic checks that the game, colors, lies and filter work correctly. Run them with `python -m pytest -q`.
